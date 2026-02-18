@@ -26,6 +26,7 @@ function CarPage() {
   const [busy, setBusy] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [closed, setClosed] = useState(false);
+  const [winnerText, setWinnerText] = useState("");
   const [flash, setFlash] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
@@ -44,6 +45,17 @@ function CarPage() {
         setCar(payload.car);
         setExpiresAt(payload.car.expiresAt ?? null);
         setClosed(payload.car.open === false);
+        if (payload.car.open === false) {
+          if (payload.car.winnerUserId) {
+            setWinnerText(
+              payload.car.winnerUserId === session.userId
+                ? "Auction closed. You won this auction."
+                : `Auction closed. Winner: ${payload.car.winnerUserId}`
+            );
+          } else {
+            setWinnerText("Auction closed. No bids were placed.");
+          }
+        }
       })
       .catch(() => setError("Could not load car details."));
   }, [carId]);
@@ -66,6 +78,17 @@ function CarPage() {
         if (message.type === "snapshot") {
           setExpiresAt(message.expiresAt ? Number(message.expiresAt) : null);
           setClosed(message.open === false);
+          if (message.open === false) {
+            if (message.winnerUserId) {
+              setWinnerText(
+                message.winnerUserId === session.userId
+                  ? "Auction closed. You won this auction."
+                  : `Auction closed. Winner: ${message.winnerUserId}`
+              );
+            } else {
+              setWinnerText("Auction closed. No bids were placed.");
+            }
+          }
         }
         if (message.type === "private") {
           setUserBase(Number(message.userBase || 0));
@@ -79,10 +102,20 @@ function CarPage() {
         if (message.type === "auction:closed" && message.carId === carId) {
           setClosed(true);
           setExpiresAt(null);
+          if (message.winnerUserId) {
+            setWinnerText(
+              message.winnerUserId === session.userId
+                ? "Auction closed. You won this auction."
+                : `Auction closed. Winner: ${message.winnerUserId}`
+            );
+          } else {
+            setWinnerText("Auction closed. No bids were placed.");
+          }
         }
         if (message.type === "auction:reset" && message.carId === carId) {
           setClosed(false);
           setExpiresAt(null);
+          setWinnerText("");
           setError("");
         }
       }
@@ -226,6 +259,7 @@ function CarPage() {
           closed ? "Closed" : `Time left: ${secondsLeft}s`
         )
       ]),
+      winnerText ? h("p", { class: "winner-text" }, winnerText) : null,
       h("button", {
         class: `bid-button ${colorState.tone}`,
         onClick: () => submitBid(false),

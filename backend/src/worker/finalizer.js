@@ -66,11 +66,18 @@ async function closeExpiredAuctions({ redis, auctionService, wsManager }) {
         continue;
       }
 
-      await redis.hSet(`auction:${auctionId}:meta`, "open", "0");
-      await redis.zRem("auctions:expiry", auctionId);
-
       const winnerUserId = (await redis.get(`auction:${auctionId}:leaderUser`)) || "";
       const closedAt = Date.now();
+      await redis.hSet(
+        `auction:${auctionId}:meta`,
+        "open",
+        "0",
+        "winnerUserId",
+        String(winnerUserId),
+        "closedAt",
+        String(closedAt)
+      );
+      await redis.zRem("auctions:expiry", auctionId);
 
       await redis.xAdd(`auction:${auctionId}:events`, "*", {
         type: "auction:closed",

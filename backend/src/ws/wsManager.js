@@ -36,12 +36,15 @@ function createWsManager({ server, auctionService }) {
       return;
     }
 
+    await auctionService.ensureAuctionTimer(carId);
     const publicState = await auctionService.getPublicState(carId, car.starting_price);
     safeSend(ws, {
       type: "snapshot",
       carId,
       expiresAt: publicState.expiresAt,
-      open: publicState.open
+      open: publicState.open,
+      winnerUserId: publicState.winnerUserId,
+      closedAt: publicState.closedAt
     });
 
     await sendPrivateSnapshot(ws, carId, userId);

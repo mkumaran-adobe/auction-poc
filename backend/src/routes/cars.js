@@ -20,12 +20,15 @@ async function carsRoutes(fastify) {
       return reply.code(404).send({ error: "CAR_NOT_FOUND" });
     }
 
+    await fastify.auctionService.ensureAuctionTimer(car.id);
     const publicState = await fastify.auctionService.getPublicState(car.id, car.starting_price);
     return {
       car: {
         ...car,
         expiresAt: publicState.expiresAt,
-        open: publicState.open
+        open: publicState.open,
+        winnerUserId: publicState.winnerUserId,
+        closedAt: publicState.closedAt
       }
     };
   });

@@ -48,17 +48,35 @@ async function createAuctionService({ redis, db, extensionSeconds, bidIncrement 
   }
 
   async function getPublicState(carId, fallbackPrice) {
-    const [publicHighRaw, expiresAtRaw, openRaw] = await Promise.all([
+    const [publicHighRaw, expiresAtRaw, openRaw, winnerUserIdRaw, closedAtRaw] = await Promise.all([
       redis.get(`auction:${carId}:publicHigh`),
       redis.hGet(`auction:${carId}:meta`, "expiresAt"),
-      redis.hGet(`auction:${carId}:meta`, "open")
+      redis.hGet(`auction:${carId}:meta`, "open"),
+      redis.hGet(`auction:${carId}:meta`, "winnerUserId"),
+      redis.hGet(`auction:${carId}:meta`, "closedAt")
     ]);
     const publicHigh = publicHighRaw ? toInt(publicHighRaw, fallbackPrice) : toInt(fallbackPrice, 0);
     return {
       publicHigh,
       expiresAt: expiresAtRaw ? toInt(expiresAtRaw, 0) : null,
-      open: openRaw !== "0"
+      open: openRaw !== "0",
+      winnerUserId: winnerUserIdRaw || null,
+      closedAt: closedAtRaw ? toInt(closedAtRaw, 0) : null
     };
+  }
+
+  async function ensureAuctionTimer(carId) {
+    const metaKey = `auction:${carId}:meta`;
+    const [openRaw, expiresAtRaw] = await Promise.all([
+      redis.hGet(metaKey, "open"),
+      redis.hGet(metaKey, "expiresAt")
+    ]);
+    if (openRaw === "0" || expiresAtRaw) {
+      return;
+    }
+    const expiresAt = Date.now() + extensionSeconds * 1000;
+    await redis.hSet(metaKey, "open", "1", "expiresAt", String(expiresAt));
+    await redis.zAdd("auctions:expiry", [{ score: expiresAt, value: String(carId) }]);
   }
 
   async function getPrivateState(carId, userId) {
@@ -170,7 +188,7 @@ async function createAuctionService({ redis, db, extensionSeconds, bidIncrement 
       `auction:${carId}:events`
     );
     await redis.hSet(`auction:${carId}:meta`, "open", "1");
-    await redis.hDel(`auction:${carId}:meta`, "expiresAt");
+    await redis.hDel(`auction:${carId}:meta`, "expiresAt", "winnerUserId", "closedAt");
     await redis.zRem("auctions:expiry", String(carId));
     await db.query("DELETE FROM bids WHERE car_id = $1", [carId]);
 
@@ -183,6 +201,7 @@ async function createAuctionService({ redis, db, extensionSeconds, bidIncrement 
     getUserBase,
     getPrivateState,
     getPublicState,
+    ensureAuctionTimer,
     placeIncrementBid,
     resetAuction,
     bidIncrement,
