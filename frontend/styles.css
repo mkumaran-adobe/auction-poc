@@ -1,0 +1,275 @@
+:root {
+  --bg: #11152b;
+  --bg-soft: #1d2351;
+  --text: #f5f6ff;
+  --muted: #b6bcde;
+  --green: #2cd16d;
+  --yellow: #ffd447;
+  --red: #ff5b63;
+  --card: #1f2a61;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(circle at top, #26347a, var(--bg));
+  color: var(--text);
+}
+
+.page-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 18px 40px;
+}
+
+.home-header h1 {
+  margin: 0;
+}
+
+.home-header p {
+  color: var(--muted);
+}
+
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.car-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.car-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.car-card-body {
+  padding: 14px;
+}
+
+.car-card-body h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.car-card-body p {
+  margin: 5px 0;
+  color: var(--muted);
+}
+
+.public-high {
+  color: #eaf0ff;
+}
+
+.btn-link {
+  display: inline-block;
+  margin-top: 10px;
+  text-decoration: none;
+  background: #ff6f61;
+  color: #10121f;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.auction-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px 26px;
+}
+
+.back-link {
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.hero-card {
+  position: relative;
+  margin-top: 8px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28);
+}
+
+.hero-image {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(17, 21, 43, 0.92), rgba(17, 21, 43, 0.08));
+}
+
+.hero-content {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+}
+
+.hero-content h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.hero-content p {
+  margin: 4px 0;
+  color: #d7dcff;
+}
+
+.auction-panel {
+  margin-top: 16px;
+  background: linear-gradient(180deg, var(--bg-soft), #141a3f);
+  border-radius: 20px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.big-amount {
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.06);
+  transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+}
+
+.big-label {
+  margin: 0;
+  color: #dae0ff;
+}
+
+.big-value {
+  margin: 8px 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.state-label {
+  margin: 0;
+  font-weight: 700;
+}
+
+.big-amount.green {
+  background: rgba(44, 209, 109, 0.18);
+  box-shadow: 0 0 0 1px rgba(44, 209, 109, 0.52);
+}
+
+.big-amount.yellow {
+  background: rgba(255, 212, 71, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 212, 71, 0.52);
+}
+
+.big-amount.red {
+  background: rgba(255, 91, 99, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 91, 99, 0.52);
+}
+
+.big-amount.flash {
+  transform: scale(1.04);
+}
+
+.public-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0;
+  color: #d7dcff;
+}
+
+.countdown {
+  font-weight: 700;
+}
+
+.countdown.pulse {
+  animation: pulse 0.9s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.7;
+  }
+}
+
+.bid-button {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #111;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.bid-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.bid-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.bid-button.green {
+  background: var(--green);
+}
+
+.bid-button.yellow {
+  background: var(--yellow);
+}
+
+.bid-button.red {
+  background: var(--red);
+}
+
+.reset-button {
+  margin-top: 10px;
+  background: #3a425f;
+  color: #f2f4ff;
+}
+
+.user-line {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.error-text {
+  margin-top: 12px;
+  color: #ffe8eb;
+  background: rgba(122, 19, 30, 0.7);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.loading-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}

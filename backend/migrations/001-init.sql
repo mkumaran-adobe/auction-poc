@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS cars (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  fuel TEXT NOT NULL,
+  transmission TEXT NOT NULL,
+  owners TEXT NOT NULL,
+  kms_driven INTEGER NOT NULL,
+  location TEXT NOT NULL,
+  starting_price INTEGER NOT NULL,
+  image_url TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS bids (
+  id BIGSERIAL PRIMARY KEY,
+  event_id TEXT NOT NULL UNIQUE,
+  car_id TEXT NOT NULL REFERENCES cars(id),
+  user_id TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  public_high INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
