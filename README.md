@@ -15,6 +15,12 @@ From repo root:
 docker-compose up --build
 ```
 
+Stop all containers:
+
+```bash
+docker-compose down
+```
+
 Services:
 
 - Frontend: `http://localhost:8080`
